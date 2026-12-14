@@ -139,7 +139,7 @@ const V = {
   prata:{prata:1659476735,rosa:1659476736,azul:1659476737,verde:1659476738},
   verde:{prata:1659476739,rosa:1659476740,azul:1659476741,verde:1659476742}
 };
-const BASE = 79.99, ADD = 10;
+const BASE = 89.90, ADD = 0;
 const fmt = n => "R$ " + n.toFixed(2).replace(".", ",");
 const ORDER = []; COLORS.forEach(c=>COLORS.forEach(k=>ORDER.push([c,k])));
 
@@ -155,7 +155,7 @@ function buildOpts(el, kind){
   COLORS.forEach(c=>{
     const b=document.createElement("button");
     b.type="button"; b.className="opt"; b.dataset.c=c;
-    b.innerHTML=`<span class="sw ${c}"></span><span>${LABEL[c]}</span>`+(kind==="corr"&&c!=="prata"?`<span class="add">+10</span>`:"");
+    b.innerHTML=`<span class="sw ${c}"></span><span>${LABEL[c]}</span>`;
     b.onclick=()=>set(kind==="cruz"?{cruz:c}:{corr:c});
     el.appendChild(b);
   });
@@ -203,12 +203,12 @@ function set(p, quiet){
   const idx=ORDER.findIndex(([c,k])=>c===cruz&&k===corr);
   cells.forEach((x,i)=>x.d.setAttribute("aria-current", i===idx));
   const code=`LC-${ABBR[cruz]}/${ABBR[corr]}`;
-  const price=BASE+(corr==="prata"?0:ADD);
+  const price=BASE;
   $("hudCode").textContent=code; $("hudIdx").textContent=String(idx+1).padStart(2,"0")+"/16";
   $("code").textContent=`${code} · arquivo ${String(idx+1).padStart(2,"0")} de 16`;
   $("name").textContent=`cruz ${cruz} · corrente ${corr}`;
   $("price").textContent=fmt(price);
-  $("lblCruz").textContent=cruz; $("lblCorr").textContent=corr+(corr==="prata"?"":" · +R$ 10");
+  $("lblCruz").textContent=cruz; $("lblCorr").textContent=corr;
   $("buy").href=STORE+"?variant="+V[cruz][corr];
   try{ history.replaceState(null,"","#"+cruz+"-"+corr); }catch(e){}
   layout();

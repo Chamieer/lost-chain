@@ -7,7 +7,7 @@
   var COLORS = ["prata", "rosa", "azul", "verde"];
   var CAP = { prata: "Prata", rosa: "Rosa", azul: "Azul", verde: "Verde" };
   var ABBR = { prata: "PT", rosa: "RS", azul: "AZ", verde: "VD" };
-  var PRICE = 79.99, ADD = 10;
+  var PRICE = 89.90, ADD = 0;
   var fmt = function (n) { return "R$ " + n.toFixed(2).replace(".", ","); };
   var ORDER = []; COLORS.forEach(function (c) { COLORS.forEach(function (k) { ORDER.push([c, k]); }); });
 
@@ -120,7 +120,7 @@
     function opts(el, kind) {
       COLORS.forEach(function (c) {
         var b = document.createElement("button"); b.type = "button"; b.className = "opt"; b.dataset.c = c;
-        b.innerHTML = '<span class="sw ' + c + '"></span><span>' + c + "</span>" + (kind === "corr" && c !== "prata" ? '<span class="add">+10</span>' : "");
+        b.innerHTML = '<span class="sw ' + c + '"></span><span>' + c + "</span>";
         b.onclick = function () { set(kind === "cruz" ? { cruz: c } : { corr: c }); };
         el.appendChild(b);
       });
@@ -168,12 +168,12 @@
       R.optCorr.querySelectorAll(".opt").forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.c === k2); });
       var idx = ORDER.findIndex(function (x) { return x[0] === c && x[1] === k2; });
       cells.forEach(function (x, i) { x.d.setAttribute("aria-current", i === idx); });
-      var code = "LC-" + ABBR[c] + "/" + ABBR[k2], price = PRICE + (k2 === "prata" ? 0 : ADD);
+      var code = "LC-" + ABBR[c] + "/" + ABBR[k2], price = PRICE;
       R.hudCode.textContent = code; R.hudIdx.textContent = String(idx + 1).padStart(2, "0") + "/16";
       R.code.textContent = code + " · arquivo " + String(idx + 1).padStart(2, "0") + " de 16";
       R.name.textContent = "cruz " + c + " · corrente " + k2;
       R.price.textContent = fmt(price * qty);
-      R.lblCruz.textContent = c; R.lblCorr.textContent = k2 + (k2 === "prata" ? "" : " · +R$ 10");
+      R.lblCruz.textContent = c; R.lblCorr.textContent = k2;
       R.msg.textContent = "";
       syncNative(); layout();
       if (!quiet && (prev.cruz !== c || prev.corr !== k2)) { R.stage.classList.remove("glitch"); void R.stage.offsetWidth; R.stage.classList.add("glitch"); setTimeout(function () { R.stage.classList.remove("glitch"); }, 360); }
