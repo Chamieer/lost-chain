@@ -68,6 +68,8 @@ background:rgba(6,6,6,.78);border:1px solid #262626;padding:0 8px 0 2px;transiti
 #blm-lfx .vb i{position:absolute;left:0;top:7px;height:1px;background:#e6e6e6;width:0}\
 #blm-lfx .vt{color:#8a8a8a;font-size:10px;white-space:nowrap}\
 #blm-lfx .vm{color:#8a8a8a;font-size:10px}\
+#blm-lfx .rc{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:rgba(6,6,6,.82);border:1px solid #262626;padding:10px 14px;font-size:10px;color:#8a8a8a;white-space:nowrap}\
+#blm-lfx .rc b{color:#e6e6e6;font-weight:400}\
 #blm-lfx .vw ~ .nv{top:10%;bottom:20%}\
 ';
 
@@ -120,9 +122,9 @@ background:rgba(6,6,6,.78);border:1px solid #262626;padding:0 8px 0 2px;transiti
       function open(i) {
         var s = S[cur]; idx = (i + s.items.length) % s.items.length; var it = s.items[idx];
         stg.innerHTML = (it.t === "v" ?
-          '<div class="vw"><video src="' + BASE + it.f + '" poster="' + BASE + (it.p || it.th) + '" playsinline preload="metadata"></video>' +
+          '<div class="vw"><video poster="' + BASE + (it.p || it.th) + '" playsinline preload="metadata"></video>' +
           '<div class="vc"><button class="vp" aria-label="Tocar">' + IC.play + '</button><span class="vb"><i></i></span>' +
-          '<span class="vt">00:00 / ' + fmt(it.d) + '</span><button class="vm" aria-label="Som">som</button></div></div>' :
+          '<span class="vt">00:00 / ' + fmt(it.d) + '</span><button class="vm" aria-label="Som">som</button></div><div class="rc">recuperando arquivo <b>0%</b></div></div>' :
           '<img src="' + BASE + it.f + '" alt="">') +
           '<button class="nv pv" aria-label="Anterior">\u2039</button><button class="nv nx" aria-label="Pr\u00f3ximo">\u203a</button>';
         cap.textContent = it.n + " \u00b7 " + s.title + " \u00b7 " + it.h + " \u00b7 " + pad(idx + 1, 3) + "/" + pad(s.items.length, 3);
@@ -140,8 +142,29 @@ background:rgba(6,6,6,.78);border:1px solid #262626;padding:0 8px 0 2px;transiti
           v.onended = function () { vi.style.width = "100%"; };
           vb.onclick = function (e) { var r = vb.getBoundingClientRect(); var d = v.duration || it.d; v.currentTime = (e.clientX - r.left) / r.width * d; };
           vm.onclick = function () { v.muted = !v.muted; vm.textContent = v.muted ? "mudo" : "som"; };
-          tog();
+          var rc = stg.querySelector(".rc"), myIdx = idx, myCur = cur;
+          loadVid(it, function (p) { if (rc) rc.querySelector("b").textContent = Math.round(p * 100) + "%"; }).then(function (url) {
+            if (myIdx !== idx || myCur !== cur || !x.classList.contains("on")) return;
+            v.src = url; if (rc) rc.remove(); tog();
+          }).catch(function () { if (rc) rc.innerHTML = "arquivo corrompido — tente de novo"; });
         }
+      }
+      var VC = {};
+      function loadVid(it, onp) {
+        if (VC[it.f]) return Promise.resolve(VC[it.f]);
+        var got = 0, bufs = [];
+        function part(k) {
+          if (k >= it.n_p) { var u = URL.createObjectURL(new Blob(bufs, { type: "video/mp4" })); VC[it.f] = u; return Promise.resolve(u); }
+          return fetch(BASE + it.f + ".p" + k).then(function (r) {
+            if (!r.ok) throw 0;
+            if (!r.body || !r.body.getReader) return r.arrayBuffer().then(function (b) { bufs.push(b); got += b.byteLength; onp(got / it.sz); return part(k + 1); });
+            var rd = r.body.getReader(), chunks = [];
+            return (function pump() { return rd.read().then(function (o) {
+              if (o.done) { bufs.push(new Blob(chunks)); return part(k + 1); }
+              chunks.push(o.value); got += o.value.length; onp(Math.min(1, got / it.sz)); return pump(); }); })();
+          });
+        }
+        return part(0);
       }
       function close() { stg.innerHTML = ""; x.classList.remove("on"); document.documentElement.style.overflow = ""; }
       x.querySelector(".cl").onclick = close;
