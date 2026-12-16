@@ -94,7 +94,7 @@ font:10px ui-monospace,Menlo,Consolas,monospace;letter-spacing:.06em;text-transf
     var pad0 = document.body.style.paddingBottom;
     function setPad() { document.body.style.paddingBottom = el.classList.contains("min") ? pad0 : (el.querySelector(".bar").offsetHeight + 1) + "px"; }
 
-    var a = new Audio(); a.preload = "metadata";
+    var a = new Audio(); a.preload = "metadata"; window.__blmPLaudio = a;
     var $ = function (s) { return el.querySelector(s); };
     var pp = $(".pp"), bar = $(".prog i"), time = $(".time");
 
