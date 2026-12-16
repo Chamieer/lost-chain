@@ -74,8 +74,8 @@ background:rgba(6,6,6,.78);border:1px solid #262626;padding:0 8px 0 2px;transiti
 ';
 
   ready(function () {
-    var host = document.querySelector(".page-content, .js-page-content, [data-store='page-content']") ||
-      (document.querySelector("main") || document.body);
+    var host = document.querySelector("section.user-content, .user-content, .page-content, .js-page-content, [data-store='page-content']");
+    if (!host) { host = document.createElement("section"); var ft = document.querySelector("footer"); if (ft) ft.parentNode.insertBefore(host, ft); else document.body.appendChild(host); }
     var crumbs = document.querySelectorAll(".breadcrumbs, .breadcrumb, .page-header, h1.h1, .page-title");
     fetch(BASE + "manifest.json?v=" + Math.floor(Date.now() / 36e5)).then(function (r) { return r.json(); }).then(function (M) {
       var st = document.createElement("style"); st.textContent = CSS; document.head.appendChild(st);
