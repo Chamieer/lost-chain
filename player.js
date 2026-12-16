@@ -9,7 +9,7 @@
   var T = [
     ["V\u00cdCIOS IL\u00cdCITOS", ""], ["BURN", "kouth"], ["INVERNO", ""], ["GIRL", ""],
     ["BLIMESEASON", "DESSIIIK"], ["MELHOR VERS\u00c3O", ""], ["MADNESS", ""], ["OUTONO", ""],
-    ["SOULJA", "okie"], ["BLIMEWISHES", "nastyy"], ["BRINGMEFLOWERS", "nastyy"],
+    ["SOULJA", "okie"], ["BLIMEWISHES", "nastyy"], ["BRINGMEFLOWERS", ""],
     ["MEDICINE", "mavyrmldy"], ["2036", "niner"]
   ];
   var KEY = "blm-player";
